@@ -3,9 +3,9 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.4.1. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.5.6. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
-[Dirt Town Mod Loader 2.4](https://www.nexusmods.com/dirttown/mods/87)
+[Dirt Town Mod Loader 4.0.0](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
@@ -17,15 +17,15 @@ Old versions wont work right with it so uninstall and reinstall everything from 
 1. Delete `version.dll` next to `dirttown.exe`
 2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
    `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
-3. Install the [mod loader 2.4](https://www.nexusmods.com/dirttown/mods/87)
+3. Install the [mod loader 4.0.0](https://www.nexusmods.com/dirttown/mods/87)
 4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
 Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-1. Install the [mod loader 2.4](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
-2. Download `DirtTownTrainer_1.4.1.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
+1. Install the [mod loader 4.0.0](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+2. Download `DirtTownTrainer_1.5.6.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder
 5. Start the game, a note at the top says "Trainer ready: Insert opens the menu"
@@ -48,17 +48,13 @@ The cut machines models are in the trainer now so you dont need the Shop Unlock 
 | Key | What it does |
 |---|---|
 | Insert | Opens or closes the menu |
-| Delete | Switches everything off and puts every value back to normal |
-| End | Turns all the other hotkeys off or on so they never clash with the game |
-| F2 / F4 / F6 | Teleport to the crosshair / jump 25 m forward / go back |
-| F3 | Fly (Space up, Ctrl down, Shift fast) |
-| F5 | Unflip the machine youre in |
-| Left Alt (hold) | Engine boost |
-| Backspace | Back to the machine you last drove |
-| PgUp / PgDn / Home | Game speed x2 / half / normal |
+| Space / Ctrl / Shift | Up / down / fast while flying |
+
+The other hotkeys start without a key so they dont clash with the game or other mods: teleport, jump, go back, fly,
+unflip, engine boost, back to the machine you last drove, game speed and switch everything off.
 
 Every key can be changed on Game > Keys. Click a key and press the new one, right click puts the default back, X
-clears it.
+clears it. Keys you picked yourself in an older version are kept.
 
 The menu is in the language the game is in (all 24 of the games languages) and follows it when you change it in the
 game settings. Any keyboard layout works, fly mode reads keys by where they sit like the game does so on AZERTY you
@@ -122,11 +118,11 @@ are greyed out.
 ## Good to know
 
 - Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
-  `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242` and `4b79ec0bbdee`. It checks which build is running and uses the right
+  `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242`, `4b79ec0bbdee` and `3c3449b46d64`. It checks which build is running and uses the right
   addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release
-- Delete or Switch everything off puts every value back
+- Switch everything off puts every value back
 - Made for single player. In someone elses game the host controls weather and snow so those pages are greyed out
 - It doesnt send anything anywhere
 
@@ -140,8 +136,8 @@ are greyed out.
 | Cant join a friend ("your game data differs") | The game only lets you join a host with the same game data, and the trainers cut machines change it. Everyone needs the same mods, or none |
 | Game version not supported | The game updated. The trainer stays off until a new release |
 | Snow comes back after Melt it all | Its still snowing, pick Clear on World > Weather first |
-| A hotkey clashes with the game | Change it on Game > Keys, clear it with X, or press End |
-| Something looks wrong | Press Delete. The log is `%TEMP%\dt_internal.log`, include it when you [open an issue](https://github.com/veilednet/DirtTownTrainer/issues) |
+| A hotkey clashes with the game | Change it on Game > Keys, or clear it with X |
+| Something looks wrong | Use Switch everything off. The log is `%TEMP%\dt_internal.log`, include it when you [open an issue](https://github.com/veilednet/DirtTownTrainer/issues) |
 
 Settings, saved spots and waypoints are in `%LOCALAPPDATA%\DirtTownTrainer\`. Delete that folder to reset the trainer.
 

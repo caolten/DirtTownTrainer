@@ -58,6 +58,8 @@ namespace game {
         int vt_position = 22;
         // what came in front of the ground's own fields (its size, levels and voxel pool) in this build
         uintptr_t ground_shift = 0;
+        // how far into a machine the engine and hydraulics pages look for its pointers
+        uintptr_t machine_end = 0x1320;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

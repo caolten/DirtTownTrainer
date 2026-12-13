@@ -11,21 +11,21 @@ namespace {
     struct Bind { const char* slug; const char* what; const char* group; int def; int vk; bool was; };
     Bind g_b[keys::Count] = {
         { "menu",       "Show or hide this menu",              "Trainer", VK_INSERT, 0, false },
-        { "alloff",     "Switch everything off",               "Trainer", VK_DELETE, 0, false },
-        { "hotkeys",    "All other hotkeys on or off",         "Trainer", VK_END, 0, false },
-        { "teleport",   "Teleport to the crosshair",           "Move",    VK_F2, 0, false },
-        { "jump",       "Jump forward",                        "Move",    VK_F4, 0, false },
-        { "back",       "Back to before the last teleport",    "Move",    VK_F6, 0, false },
-        { "fly",        "Fly on or off",                       "Move",    VK_F3, 0, false },
+        { "alloff",     "Switch everything off",               "Trainer", 0, 0, false },
+        { "hotkeys",    "All other hotkeys on or off",         "Trainer", 0, 0, false },
+        { "teleport",   "Teleport to the crosshair",           "Move",    0, 0, false },
+        { "jump",       "Jump forward",                        "Move",    0, 0, false },
+        { "back",       "Back to before the last teleport",    "Move",    0, 0, false },
+        { "fly",        "Fly on or off",                       "Move",    0, 0, false },
         { "flyup",      "Fly up (hold)",                       "Move",    VK_SPACE, 0, false },
         { "flydown",    "Fly down (hold)",                     "Move",    VK_CONTROL, 0, false },
         { "flyfast",    "Fly fast (hold)",                     "Move",    VK_SHIFT, 0, false },
-        { "unflip",     "Unflip the machine you are in",       "Vehicle", VK_F5, 0, false },
-        { "boost",      "Engine boost (hold)",                 "Vehicle", VK_LMENU, 0, false },
-        { "tomachine",  "Back to the machine you last drove",  "Vehicle", VK_BACK, 0, false },
-        { "speedup",    "Game speed twice as fast",            "Game speed", VK_PRIOR, 0, false },
-        { "speeddown",  "Game speed half",                     "Game speed", VK_NEXT, 0, false },
-        { "speednorm",  "Normal game speed",                   "Game speed", VK_HOME, 0, false },
+        { "unflip",     "Unflip the machine you are in",       "Vehicle", 0, 0, false },
+        { "boost",      "Engine boost (hold)",                 "Vehicle", 0, 0, false },
+        { "tomachine",  "Back to the machine you last drove",  "Vehicle", 0, 0, false },
+        { "speedup",    "Game speed twice as fast",            "Game speed", 0, 0, false },
+        { "speeddown",  "Game speed half",                     "Game speed", 0, 0, false },
+        { "speednorm",  "Normal game speed",                   "Game speed", 0, 0, false },
     };
     bool g_loaded = false;
     bool g_on = true;
