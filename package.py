@@ -5,7 +5,7 @@ r"""Builds the trainer's release folder, mod\ (it ships as mods\trainer; dev\pac
     mod/README.txt, LICENSES.txt, mod.toml
     mod/override/...           the shop's cut machines (kept in mod\ itself, not written here)
 
-No version.dll: the Dirt Town Mod Loader 2.0 is its own download and starts mods/trainer/dt_trainer.dll.
+No version.dll: the Dirt Town Mod Loader 4.0.2 is its own download and starts mods/trainer/dt_trainer.dll.
 
 Run build.bat first, then
     python package.py                       copies the trainer into mod\
@@ -14,7 +14,7 @@ Run build.bat first, then
 """
 import pathlib, shutil, sys
 
-VERSION = '1.4.1'
+VERSION = '1.5.9'
 HERE = pathlib.Path(__file__).resolve().parent
 DLL = HERE / 'build' / 'dt_internal.dll'
 if '--dll' in sys.argv:
@@ -23,7 +23,7 @@ if '--dll' in sys.argv:
     del sys.argv[i:i + 2]
 FONTS = sorted((HERE / 'assets' / 'fonts').glob('*.ttf'))
 
-README = '''Dirt Town Trainer, version {v}
+README = r'''Dirt Town Trainer, version {v}
 
 An in-game menu for Dirt Town, drawn in the game's own paper-and-ink look: money, walking
 and flying, vehicle power and brakes, hydraulics, teleports, a machine list,
@@ -31,14 +31,56 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Works on staging3 a6b08be93651 (Steam build 27427751) with Mod Loader 4.0.4.
+  - Reads staging3 road-drive torque, speed and braking from the mod item.
+    Trucks sharing a drive use the same multiplier and all show the settings.
+    Unpowered trailer dollies are excluded.
+
+NEW IN 1.5.8
+  - Adds staging3 2d4db417ddf2 with Mod Loader 4.0.2. Updates the balance, sky and machine fields.
+  - Insert now catches short taps.
+
+NEW IN 1.5.7
+  - Works on the December 13 game update, public build 25c710534b58
+  - Needs the Dirt Town Mod Loader 4.0.1 on that build
+
+NEW IN 1.5.6
+  - Works on the staging2 build 3c3449b46d64
+  - Weather page: rain, snow, temperature and ground wetness read and set the right values again
+    on 48a77946f76f, 5c25db8fe242 and 4b79ec0bbdee (1.5.2 to 1.5.5 looked in the wrong place)
+  - Works with the Dirt Town Mod Loader 3.0.0 and 4.0
+
+NEW IN 1.5.5
+  - Works on the staging2 build 4b79ec0bbdee and still on public 5c25db8fe242
+  - Made for the Dirt Town Mod Loader 3.0.0
+
+NEW IN 1.5.4
+  - On 5c25db8fe242: machine and player positions read right again (map, machine list,
+    teleport back to a machine), and crew pay, respawn fee, blasting and the site name are
+    found straight away
+
+NEW IN 1.5.3
+  - Works on 5c25db8fe242, public and staging (Dirt Town 0.2.0, 2026-12-10, the new mod system with
+    wheels and articulated steering)
+  - A few figures the game moves around between updates (crew pay, respawn fee, blasting, the
+    site's name) are now looked up when a site loads, so the menu keeps working if they shift,
+    and a figure it can't find is left alone instead of being written somewhere wrong
+
+NEW IN 1.5.2
+  - Works on the staging build 48a77946f76f (Dirt Town 0.2.0, 2026-12-09)
+  - Engine and hydraulics pages look further into a machine, so they also find
+    machines on 0.2.0 48a77946f76f, the game's own mod machines included
+  - The menu now names 9b728dc85f75 as the public build
+
+NEW IN 1.4.1
   - On some PCs the menu kept saying "Load into a site" with a site open. The trainer now looks for
     the site on the thread that draws the game, closely enough to find it wherever it sits, and
-    writes to its log (%TEMP%\\dt_internal.log) what it looked at while it finds none.
+    writes to its log (%TEMP%\dt_internal.log) what it looked at while it finds none.
   - Playing together: the game lets you join only a host whose game data matches yours, and the
     trainer's cut machines change that data. Everyone needs the same mods (or none) to join.
 
 NEW IN 1.4
-  - Made for the Dirt Town Mod Loader 2.0. The zip no longer carries version.dll: install the
+  - Made for the Dirt Town Mod Loader 2.4. The zip no longer carries version.dll: install the
     loader once, on its own.
   - The shop's missing machines come with the trainer: the models of the machines the game
     has cut (tractor, snowmobile, medium loader, bale trailer ...) are in mods/trainer/override,
@@ -46,7 +88,7 @@ NEW IN 1.4
     Shop Unlock Models download (delete mods/shop_unlock_models if you have it).
 
 INSTALL
-  1. Install the Dirt Town Mod Loader 2.0 first (its own download): version.dll next to
+  1. Install the Dirt Town Mod Loader 4.0.2 first (its own download): version.dll next to
      dirttown.exe. The loader starts the trainer.
   2. In Steam, right-click Dirt Town > Manage > Browse local files (the folder with dirttown.exe).
   3. Open the zip and drag the mods folder in it into that folder. Start the game as usual.
@@ -54,9 +96,10 @@ INSTALL
   loader's own note).
 
 USE
-  Insert        open or close the menu
-  Delete        switch everything off and put every changed value back to normal
-  End           all other hotkeys off (End again: back on), so they never get in the way of the game's keys
+  Insert opens or closes the menu unless you have saved a different menu key.
+  When flying, use WASD to move, Space to rise, Ctrl to descend and Shift to fly fast.
+  Q and E turn the machine. Other shortcuts are unassigned by default.
+  Game > Keys lets you assign shortcuts. Keep F2 through F6 free for East Works.
   Game tab, Keys: every hotkey, each changeable. Click a key and press the new one;
   right-click puts its first key back, X leaves it without a key. "Use hotkeys" there
   switches them all off or on; the menu key always works.
@@ -83,17 +126,18 @@ WHAT THE FILES DO
   mods/trainer/mod.toml             its name and version for the Mod Loader
 
   The Mod Loader also has its own keys, outside the trainer: F10 in a site opens its spawner
-  sheet (mod_configs\\mod_loader.ini changes the key).
+  sheet (mod_configs\mod_loader.ini changes the key).
 
-  Settings are kept in %LOCALAPPDATA%\\DirtTownTrainer\\settings.ini.
-  A log is written to %TEMP%\\dt_internal.log.
+  Settings are kept in %LOCALAPPDATA%\DirtTownTrainer\settings.ini.
+  A log is written to %TEMP%\dt_internal.log.
 
 UNINSTALL
   Delete the mods/trainer folder.
 
 NOTES
-  Built for Dirt Town 0.1.0, both Steam branches: public (32f1c090b71d) and the staging beta
-  (9b728dc85f75). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
+  Built for Dirt Town 0.1.0 public (9b728dc85f75, and the older 32f1c090b71d), and the staging builds
+  d688fe6ae923, 0.2.0 6567e33bb70c, 0.2.0 48a77946f76f, 0.2.0 5c25db8fe242, 0.2.0 4b79ec0bbdee, 0.2.0 3c3449b46d64,
+  public 0.2.0 25c710534b58 and staging3 a6b08be93651 (and the earlier 2d4db417ddf2). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but
@@ -159,7 +203,7 @@ MOD_TOML = """# Dirt Town Trainer: an in-game menu (Insert) drawn in the game's 
 #   override/machines    the models of the machines the game has cut, so the shop can sell them
 name = "Dirt Town Trainer"
 version = "{v}"
-loader = "2.0"
+loader = "3.0"
 description = "In-game menu: money, flying, machine power, hydraulics, teleports, map, weather, time of day, blasting and the shop's cut machines. Insert opens it."
 enabled = true
 """

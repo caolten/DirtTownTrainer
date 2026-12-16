@@ -448,7 +448,10 @@ static LRESULT CALLBACK HkWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     InHook in;
     const bool firstPress = !(l & (1 << 30));
     if ((m == WM_KEYDOWN || m == WM_SYSKEYDOWN) && firstPress) {
-        if (keys::Capturing() < 0 && keys::Vk(keys::Menu) && int(w) == keys::Vk(keys::Menu)) return 0;   // the menu key is the trainer's (Trainer::Tick toggles it); the game does not get it
+        if (keys::Capturing() < 0 && keys::Vk(keys::Menu) && int(w) == keys::Vk(keys::Menu)) {
+            keys::QueueMenuPress();
+            return 0;
+        }
     }
     if (R.ready && menu::Visible()) {
         ImGui_ImplWin32_WndProcHandler(h, m, w, l);

@@ -73,7 +73,8 @@ namespace {
         __try {
             const uintptr_t g = ground + game::B().ground_shift;
             const uint32_t w = *reinterpret_cast<uint32_t*>(g + 0x9C), bw = *reinterpret_cast<uint32_t*>(g + 0xA4);
-            const uintptr_t levels = *reinterpret_cast<uintptr_t*>(g + 0x1F8), pool = *reinterpret_cast<uintptr_t*>(g + 0x230);
+            const uintptr_t extra = game::B().vt_position == 30 ? 0x40 : 0;
+            const uintptr_t levels = *reinterpret_cast<uintptr_t*>(g + 0x1F8 + extra), pool = *reinterpret_cast<uintptr_t*>(g + 0x230 + extra);
             unsigned char cell[32];
             for (uint32_t col = from; col < to; ++col) {
                 const uint32_t x = col % w, z = col / w;

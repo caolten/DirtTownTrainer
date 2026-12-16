@@ -5,6 +5,7 @@
 #include "ui.h"
 #include <windows.h>
 #include <cstdio>
+#include <atomic>
 #include <cstring>
 
 namespace {
@@ -60,7 +61,13 @@ namespace keys {
     const char* VkName(int vk) { return T(input::VkName(vk)); }     // as the game names keys, in the player's layout
     const char* Name(Id id) { snprintf(g_names[id], sizeof g_names[id], "%s", VkName(Vk(id))); return g_names[id]; }
 
+    // The menu key is already consumed in the window procedure. Keep short taps
+    // until the render thread checks them and ignore Windows auto-repeat.
+    static std::atomic<bool> menuPress{false};
+    void QueueMenuPress() { menuPress.store(true); }
+
     bool Pressed(Id id) {
+        if (id == Menu) return menuPress.exchange(false) && g_capture < 0 && input::GameFocused();
         Load();
         Bind& b = g_b[id];
         bool now = Async(b.vk), hit = now && !b.was;

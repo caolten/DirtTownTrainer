@@ -15,6 +15,7 @@ namespace keys {
     int Vk(Id id);                       // 0 when it has no key
     const char* Name(Id id);             // "F2", "Left Alt", "none"
     const char* VkName(int vk);
+    void QueueMenuPress();
     bool Pressed(Id id);                 // once per press; call once a frame
     bool Down(Id id);                    // held
     void Set(Id id, int vk);             // 0 clears it; a key another bind has is taken from that one (returned by Taken)

@@ -7,6 +7,7 @@
 //   rimpull (dozer, excavator, loaders, hauler, feeder): rpm, rpm, rpm, rimpull, power, top_speed
 // They are found by shape at run time, so every class (and new ones) is covered.
 #include "teleport.h"
+#include "staging3_drive.h"
 #include "../feature.h"
 #include "../lang.h"
 #include "../paths.h"
@@ -25,7 +26,7 @@ namespace {
     enum Kind { Power, Speed, Brake, KindCount };
 
     struct Field { uintptr_t addr; float orig; float written; Kind kind; };
-    struct Drive { uintptr_t machine = 0; std::vector<Field> fields; float power = 0, speed = 0; bool geared = false; char cls[32] = ""; };
+    struct Drive { uintptr_t machine = 0, spec = 0; std::vector<Field> fields; float power = 0, speed = 0; bool geared = false; char cls[32] = ""; };
 
     // a machine that left the slot (sold, stowed, replaced): its fields go back to stock only while they still
     // hold what we wrote (so they are still the settings and not memory the game has reused); then they are dropped
@@ -45,8 +46,15 @@ namespace {
         return got;
     }
 
+    uintptr_t ModSpec(uintptr_t m) {
+        if (!m) return 0;
+        return staging3_drive::lookup(staging3_drive::layout(game::B().id), m, [](uintptr_t a, auto& v) { return game::ReadAt(a,v); });
+    }
+    uintptr_t CurrentSpec(uintptr_t m) {
+        return staging3_drive::current(staging3_drive::layout(game::B().id), m, [](uintptr_t a, auto& v) { return game::ReadAt(a,v); });
+    }
     // taken: every address any machine already owns, so nothing is scaled twice
-    void Find(uintptr_t m, Drive& d, std::vector<uintptr_t>& taken) {
+    void Find(uintptr_t m, Drive& d, std::vector<uintptr_t>& taken, uintptr_t spec) {
         d = Drive{}; d.machine = m;
         std::vector<uintptr_t> seen;
         auto add = [&](uintptr_t a, Kind k) {
@@ -57,6 +65,13 @@ namespace {
             if (k == Power && v > d.power) d.power = v;
             if (k == Speed) d.speed = v;
         };
+        if (const auto* L = staging3_drive::layout(game::B().id); spec && L) {
+            d.spec = spec; d.geared = true;
+            add(spec + L->torque, Power);
+            add(spec + L->brake, Brake);
+            add(spec + L->speed, Speed);
+            return;
+        }
         for (uintptr_t o = 0xC80; o < game::B().machine_end; o += 8) {
             uintptr_t p;
             if (!game::ReadAt(m + o, p) || !Plaus(p)) continue;
@@ -100,6 +115,14 @@ struct Vehicle : Feature {
     float boost = 3.0f;                   // extra power and top speed while Left Alt is held
     bool boosting = false;
     std::map<size_t, Drive> drives;       // by machine number
+    // One writer per config. Every copy, including a delivered_ or _2
+    // instance, resolves to that writer for the page and the boost key.
+    std::map<size_t, size_t> aliases;
+    int Writer(int seat) const {
+        if (seat < 0) return seat;
+        auto it = aliases.find(size_t(seat));
+        return it == aliases.end() ? seat : int(it->second);
+    }
     ULONGLONG lastScan = 0;
     uintptr_t scannedFor = 0;
     char note[256] = "";
@@ -130,16 +153,37 @@ struct Vehicle : Feature {
         DropGone();
         lastScan = GetTickCount64();
         std::vector<uintptr_t> taken;
-        for (auto& [i, d] : drives) for (auto& f : d.fields) taken.push_back(f.addr);
-        for (size_t i = 0, n = game::MachineCount(); i < n; ++i) {
+        std::map<uintptr_t, size_t> owners;
+        aliases.clear();
+        const size_t count = game::MachineCount();
+        std::vector<uintptr_t> specs(count);
+        for (auto& [i,d] : drives) if (d.spec) owners[d.spec]=i;
+        for (size_t i=0; i<count; ++i) {
+            auto m=game::Machine(i);
+            if (!m) continue;
+            if (!owners.empty() && owners.count(CurrentSpec(m))) specs[i]=CurrentSpec(m);
+            else specs[i]=ModSpec(m);
+            auto it=drives.find(i);
+            if (specs[i] && it!=drives.end() && !it->second.spec) {
+                GiveBack(it->second); drives.erase(it);
+            }
+        }
+        for (auto& [i,d] : drives) for (auto& f : d.fields) taken.push_back(f.addr);
+        for (int phase : {1,0}) for (size_t i=0; i<count; ++i) {
+            if (!!specs[i] != phase) continue;
             uintptr_t m = game::Machine(i);
             char name[64];
             if (!m || !game::MachineName(i, name, sizeof name) || !strncmp(name, "walker", 6)) continue;
-            auto it = drives.find(i);
-            if (it != drives.end() && it->second.machine == m) continue;
-            Drive d; Find(m, d, taken);
+            if (specs[i] && owners.count(specs[i])) {
+                aliases[i]=owners[specs[i]]; continue;
+            }
+            if (drives.count(i)) continue;
+            Drive d; Find(m, d, taken, specs[i]);
             if (!game::MachineClass(i, d.cls, sizeof d.cls)) d.cls[0] = 0;
-            if (d.fields.empty()) drives.erase(i); else drives[i] = d;
+            if (!d.fields.empty()) {
+                if (d.spec) owners[d.spec]=i;
+                drives[i] = std::move(d);
+            }
         }
     }
 
@@ -147,7 +191,8 @@ struct Vehicle : Feature {
     void DropGone() {
         bool any = false;
         for (auto it = drives.begin(); it != drives.end();) {
-            if (game::Machine(it->first) == it->second.machine) { ++it; continue; }
+            auto& d=it->second;
+            if (game::Machine(it->first) == d.machine && (!d.spec || CurrentSpec(d.machine)==d.spec)) { ++it; continue; }
             GiveBack(it->second); it = drives.erase(it); any = true;
         }
         if (any) lastScan = 0;                           // look again soon: a field another machine shares is free now
@@ -172,7 +217,7 @@ struct Vehicle : Feature {
         if (boosting && (seat < 0 || !game::MachineClass(size_t(seat), seatCls, sizeof seatCls))) seatCls[0] = 0;
         for (auto& [i, d] : drives) {
             // boost is for what you drive (and the machines of its kind, which may share its settings)
-            bool boosted = boosting && (int(i) == seat || (seatCls[0] && !strcmp(d.cls, seatCls)));
+            bool boosted = boosting && (int(i) == Writer(seat) || (!d.spec && seatCls[0] && !strcmp(d.cls, seatCls)));
             for (auto& f : d.fields) {
                 float cur;
                 if (!game::ReadAt(f.addr, cur)) continue;
@@ -186,7 +231,7 @@ struct Vehicle : Feature {
     }
 
     void Tick() override {
-        if (!game::Session()) { drives.clear(); scannedFor = 0; return; }
+        if (!game::Session()) { drives.clear(); aliases.clear(); scannedFor = 0; return; }
         if (scannedFor != game::Session()) drives.clear();
         DropGone();
         if (scannedFor != game::Session() || GetTickCount64() - lastScan > 3000) {
@@ -219,7 +264,7 @@ struct Vehicle : Feature {
         int seat = game::Seat();
         char seatName[64] = "";
         if (seat >= 0) { char raw[64]; if (game::MachineName(seat, raw, sizeof raw)) tp::Pretty(raw, seatName, sizeof seatName); }
-        auto it = seat >= 0 ? drives.find(size_t(seat)) : drives.end();
+        auto it = seat >= 0 ? drives.find(size_t(Writer(seat))) : drives.end();
         if (seat < 0) ui::Hint("Applies to every machine. Get in one to see its numbers.");
         else if (it == drives.end()) ui::Hint("%s: no engine settings found for this one.", seatName);
         else {
