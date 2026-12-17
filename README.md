@@ -5,7 +5,7 @@ paper notes. Press Insert in game to open it. Works on both Steam branches, publ
 
 Version 1.5.7. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
-[Dirt Town Mod Loader 4.0.1](https://www.nexusmods.com/dirttown/mods/87)
+[Dirt Town Mod Loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87)
 
 <img src="docs/images/hero.png" alt="Five pages of the trainer menu: Balance, Teleport, Map, Blasting, Weather" width="100%">
 
@@ -17,14 +17,14 @@ Old versions wont work right with it so uninstall and reinstall everything from 
 1. Delete `version.dll` next to `dirttown.exe`
 2. In the `mods` folder delete my old folders: `heavy_haul`, `diesel_smoke`, `cab_screen`, `cedar_creek`, `trainer`,
    `dump_truck`, `mod_loader` (and `shop_unlock_models` if you have it)
-3. Install the [mod loader 4.0.1](https://www.nexusmods.com/dirttown/mods/87)
+3. Install the [mod loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87)
 4. Redownload each of my mods and drag the `mods` folder from the zip into the game folder
 
 Your trainer settings, saved spots and waypoints are kept.
 
 ## Install
 
-1. Install the [mod loader 4.0.1](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
+1. Install the [mod loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87) first, `version.dll` next to `dirttown.exe`
 2. Download `DirtTownTrainer_1.5.7.zip` from the [latest release](https://github.com/veilednet/DirtTownTrainer/releases/latest)
 3. In Steam right click Dirt Town > Manage > Browse local files
 4. Drag the `mods` folder from the zip into that folder

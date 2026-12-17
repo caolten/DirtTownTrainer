@@ -5,7 +5,7 @@ r"""Builds the trainer's release folder, mod\ (it ships as mods\trainer; dev\pac
     mod/README.txt, LICENSES.txt, mod.toml
     mod/override/...           the shop's cut machines (kept in mod\ itself, not written here)
 
-No version.dll: the Dirt Town Mod Loader 4.0.2 is its own download and starts mods/trainer/dt_trainer.dll.
+No version.dll: the Dirt Town Mod Loader 4.0.5 is its own download and starts mods/trainer/dt_trainer.dll.
 
 Run build.bat first, then
     python package.py                       copies the trainer into mod\
@@ -88,7 +88,7 @@ NEW IN 1.4
     Shop Unlock Models download (delete mods/shop_unlock_models if you have it).
 
 INSTALL
-  1. Install the Dirt Town Mod Loader 4.0.2 first (its own download): version.dll next to
+  1. Install the Dirt Town Mod Loader 4.0.5 first (its own download): version.dll next to
      dirttown.exe. The loader starts the trainer.
   2. In Steam, right-click Dirt Town > Manage > Browse local files (the folder with dirttown.exe).
   3. Open the zip and drag the mods folder in it into that folder. Start the game as usual.
