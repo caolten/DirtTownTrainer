@@ -82,8 +82,16 @@ namespace {
         __try {
             uintptr_t b, e;
             const game::Build& L = game::B();
-            if (!Vec(s + L.machines, b, e) || !b || (e - b) % 8 || e - b > 8 * 1024) return false;
-            size_t n = (e - b) / 8;
+            b = *reinterpret_cast<uintptr_t*>(s + L.machines);
+            e = *reinterpret_cast<uintptr_t*>(s + L.machines + 8);
+            size_t n;
+            if (L.machines_counted) {                 // {data, count, capacity}; count is the second word
+                if (!b || e > 4096) return false;
+                n = e;
+            } else {
+                if (!b || e < b || (e - b) % 8 || e - b > 8 * 1024) return false;
+                n = (e - b) / 8;
+            }
             size_t wb = *reinterpret_cast<size_t*>(s + L.walker_base);
             int lp = *reinterpret_cast<int*>(s + L.local_player);
             if (lp < 0 || lp > 15 || wb + lp >= n) return false;
@@ -180,9 +188,11 @@ namespace game {
     bool Ready() { return Known(); }
 
     size_t MachineCount() {
-        uintptr_t be[2];
-        if (!Read(B().machines, be) || be[1] < be[0]) return 0;
-        return (be[1] - be[0]) / 8;
+        uintptr_t data = 0, second = 0;
+        if (!Read(B().machines, data) || !data || !Read(B().machines + 8, second)) return 0;
+        if (B().machines_counted) return second <= 4096 ? second : 0;
+        if (second < data || (second - data) % 8) return 0;
+        return (second - data) / 8;
     }
 
     uintptr_t Machine(size_t i) {

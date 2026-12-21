@@ -60,6 +60,8 @@ namespace game {
         uintptr_t ground_shift = 0;
         // how far into a machine the engine and hydraulics pages look for its pointers
         uintptr_t machine_end = 0x1320;
+        // public 8bc760ee0dcf stores the machine list as {data, count, capacity}, not {begin, end}
+        bool machines_counted = false;
     };
 
     const Build& B();                   // the game's build (the public one's table until it is known)

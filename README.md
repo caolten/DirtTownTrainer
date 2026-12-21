@@ -3,7 +3,7 @@
 In game cheat menu for [Dirt Town](https://store.steampowered.com/search/?term=Dirt%20Town), styled like the games own
 paper notes. Press Insert in game to open it. Works on both Steam branches, public and staging.
 
-Version 1.5.7. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
+Version 1.6.0. [Download](https://github.com/veilednet/DirtTownTrainer/releases/latest) -
 [Nexus page](https://www.nexusmods.com/dirttown/mods/66) - needs the
 [Dirt Town Mod Loader 4.0.5](https://www.nexusmods.com/dirttown/mods/87)
 
@@ -119,8 +119,8 @@ are greyed out.
 
 - Made for Dirt Town 0.1.0 public (build `9b728dc85f75`, and the older `32f1c090b71d`) and the staging builds
   `d688fe6ae923`, 0.2.0 `6567e33bb70c`, `48a77946f76f`, `5c25db8fe242`, `4b79ec0bbdee` and `3c3449b46d64`,
-  and the current public 0.2.0 `25c710534b58`. It checks which build is running and uses the right
-  addresses
+  public 0.2.0 `25c710534b58`, staging3 `2d4db417ddf2` and `a6b08be93651`, and public 0.2.0 `8bc760ee0dcf`.
+  It checks which build is running and uses the right addresses
 - When the game updates the menu says GAME VERSION NOT SUPPORTED and the trainer changes nothing until theres a new
   release
 - Switch everything off puts every value back

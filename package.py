@@ -14,7 +14,7 @@ Run build.bat first, then
 """
 import pathlib, shutil, sys
 
-VERSION = '1.5.9'
+VERSION = '1.6.0'
 HERE = pathlib.Path(__file__).resolve().parent
 DLL = HERE / 'build' / 'dt_internal.dll'
 if '--dll' in sys.argv:
@@ -31,6 +31,11 @@ a map with waypoints, weather and time of day, dirt bike and tow chains, an over
 Meant for single-player sites.
 
 NEW IN {v}
+  - Works on public 8bc760ee0dcf (Steam build 27535554, the December 20 update) with Mod Loader 4.1.0.
+  - The site's machine list on that build is a count, not a begin/end pair, and the trainer reads it that way.
+  - Shop catalogue, dispatching a sell truck and clearing fallen trees stay off on this build: those routines were not pinned.
+
+NEW IN 1.5.9
   - Works on staging3 a6b08be93651 (Steam build 27427751) with Mod Loader 4.0.4.
   - Reads staging3 road-drive torque, speed and braking from the mod item.
     Trucks sharing a drive use the same multiplier and all show the settings.
@@ -137,7 +142,7 @@ UNINSTALL
 NOTES
   Built for Dirt Town 0.1.0 public (9b728dc85f75, and the older 32f1c090b71d), and the staging builds
   d688fe6ae923, 0.2.0 6567e33bb70c, 0.2.0 48a77946f76f, 0.2.0 5c25db8fe242, 0.2.0 4b79ec0bbdee, 0.2.0 3c3449b46d64,
-  public 0.2.0 25c710534b58 and staging3 a6b08be93651 (and the earlier 2d4db417ddf2). The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
+  public 0.2.0 25c710534b58, staging3 a6b08be93651 (and the earlier 2d4db417ddf2) and public 0.2.0 8bc760ee0dcf. The trainer reads which one is running at start. If the game updates, the menu says "game version not supported"
   and the trainer leaves the game alone (nothing is changed, nothing can break your site)
   until a trainer update for the new version is out.
   Money tab, Shop: "Sell every machine at the station" puts the machines the game ships but
