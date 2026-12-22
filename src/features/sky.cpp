@@ -43,7 +43,7 @@ namespace {
     uintptr_t Thaw() { return game::B().snow_thaw; }
     uintptr_t SnowSteps() { return game::B().snow_thaw + 4; }
     uintptr_t Ground() { return game::B().ground; }
-    constexpr uintptr_t kMaterialSize = 0x170;
+    uintptr_t MaterialSize() { return strcmp(game::B().id, "8bc760ee0dcf") ? 0x170 : 0x178; }
     constexpr float kMeltFast = 4000.0f, kMeltAir = 25.0f;            // the weather's cover goes within a frame or two
     constexpr uint32_t kColumnsPerTick = 1u << 17;                   // 6.5 million columns on a big site: 50 frames
 
@@ -235,7 +235,7 @@ struct Sky : Feature {
         bool ok = ClearColumns(game::Session() + Ground(), clearAt, to, clearSnow, metres, cells);
         clearMetres += metres; clearCells += cells; passCells += cells;
         uintptr_t tb = 0, te = 0;                               // the site's own tally of snow goes down by what came out
-        if (metres > 0 && game::Read(game::B().tally, tb) && game::Read(game::B().tally + 8, te)
+        if (metres > 0 && MaterialSize() == 0x170 && game::Read(game::B().tally, tb) && game::Read(game::B().tally + 8, te)
             && tb && te > tb && (te - tb) / 8 > uintptr_t(clearSnow)) {
             double v = 0;
             if (game::ReadAt(tb + 8 * clearSnow, v) && std::isfinite(v)) { v -= metres * clearArea; game::CopyOut(tb + 8 * clearSnow, &v, sizeof v); }
@@ -262,8 +262,12 @@ struct Sky : Feature {
     void Shutdown() override { StopMelt(true); Apply(true); }
 
     int SnowMaterial() {
+        const uintptr_t kMaterialSize = MaterialSize();
         uintptr_t b = 0, e = 0;
-        if (!game::Read(game::B().materials, b) || !game::Read(game::B().materials + 8, e) || !b || e < b || (e - b) % kMaterialSize || (e - b) / kMaterialSize > 256) return -1;
+        if (!game::Read(game::B().materials, b) || !game::Read(game::B().materials + 8, e)) return -1;
+        // this build keeps the list as {data, count}: the second word is a count, not the end
+        if (MaterialSize() == 0x178) { if (e > 256) return -1; e = b + e * MaterialSize(); }
+        if (!b || e < b || (e - b) % kMaterialSize || (e - b) / kMaterialSize > 256) return -1;
         for (uintptr_t i = 0; i < (e - b) / kMaterialSize; ++i) {
             uintptr_t p = 0; size_t len = 0; char name[5] = "";
             if (game::ReadAt(b + i * kMaterialSize, p) && game::ReadAt(b + i * kMaterialSize + 8, len) && len == 4
